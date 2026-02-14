@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi amada Carol</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #fce4ec; 
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+        }
+
+        .card {
+            background-color: #fffaf0; 
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            border: 2px solid #f8bbd0;
+            transition: all 0.6s ease;
+            position: relative;
+        }
+
+        /* Botón para detener la música */
+        #musicControl {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #f06292;
+            color: white;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            font-size: 20px;
+            z-index: 100;
+        }
+
+        .envelope-icon { font-size: 80px; margin-bottom: 20px; display: block; }
+        h2 { color: #5d4037; font-size: 1.1rem; line-height: 1.6; font-weight: normal; margin-bottom: 20px; }
+        h1 { color: #d81b60; font-size: 1.6rem; margin-bottom: 25px; }
+        p { color: #5d4037; line-height: 1.5; }
+
+        .btn-container {
+            position: relative;
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1rem;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .primary-btn { background-color: #f06292; color: white; }
+        .primary-btn:hover { background-color: #e91e63; transform: scale(1.1); }
+        
+        #noBtn { background-color: #bdc3c7; color: white; position: absolute; }
+        .heart { color: #e91e63; font-size: 30px; margin-bottom: 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <audio id="musica" loop>
+        <source src="Taylor Swift - Enchanted (Taylor's Version) (Lyric Video).mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="musicControl" onclick="toggleMusic()">🎵</div>
+
+    <div class="card" id="mainCard">
+        <div id="phase1">
+            <span class="envelope-icon">✉️</span>
+            <h1>Tienes una carta de Victor...</h1>
+            <button class="primary-btn" onclick="abrirCarta()">Ábreme</button>
+        </div>
+
+        <div id="phase2" class="hidden">
+            <div class="heart">❤️</div>
+            <h2>
+                Yo <strong>Victor Manuel de Herrera</strong> (solo por hoy :3) <br>
+                Quiero invitarte a que me des el gusto y el honor de que seas mi San Valentín
+            </h2>
+            <h1>Amor de mi vida, ¿Aceptarías?</h1>
+            <div class="btn-container">
+                <button id="yesBtn" class="primary-btn">Sí</button>
+                <button id="noBtn">No</button>
+            </div>
+        </div>
+
+        <div id="phase3" class="hidden">
+            <div class="heart">💖</div>
+            <h1>¡Estoy emocionado de que hayas dicho que Sí!</h1>
+            <p>Gracias por hacerme el hombre más feliz y especial, por darme tanto apoyo y comprensión en nuestra relación. Espero ambos podamos disfrutar este día juntos y que sigan habiendo muchos más.</p>
+            <p><strong>¡Te amo! ❤️</strong></p>
+            <button class="primary-btn" style="margin-top:20px" onclick="showFoodOptions()">Siguiente ➔</button>
+        </div>
+
+        <div id="phase4" class="hidden">
+            <h1>¿Qué tipo de comida te gustaría disfrutar hoy?</h1>
+            <div class="btn-container">
+                <button class="primary-btn" onclick="showFinalMessage('Coreana')">Coreana 🍱</button>
+                <button class="primary-btn" onclick="showFinalMessage('Italiana')">Italiana 🍝</button>
+                <button class="primary-btn" onclick="showFinalMessage('Americana')">Americana 🍔</button>
+            </div>
+        </div>
+
+        <div id="phase5" class="hidden">
+            <h1>¡Excelente!</h1>
+            <p>Buscaré opciones de comida <strong id="foodChoice"></strong> para disfrutar juntos <3.</p>
+            <p style="font-size: 1.1rem; font-style: italic; color: #d81b60;">
+                "Prepárate para nuestra cita hoy <3"
+            </p>
+            <div class="heart">👩‍❤️‍👨</div>
+        </div>
+    </div>
+
+    <script>
+        const musica = document.getElementById('musica');
+        const musicControl = document.getElementById('musicControl');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+
+        // Volumen bajo moderado (0.4)
+        musica.volume = 0.4; 
+
+        function abrirCarta() {
+            musica.play().catch(e => console.log("Esperando interacción para audio"));
+            musicControl.style.display = 'flex';
+            document.getElementById('phase1').classList.add('hidden');
+            document.getElementById('phase2').classList.remove('hidden');
+        }
+
+        function toggleMusic() {
+            if (musica.paused) {
+                musica.play();
+                musicControl.innerText = "🎵";
+            } else {
+                musica.pause();
+                musicControl.innerText = "🔇";
+            }
+        }
+
+        noBtn.addEventListener('mouseover', () => {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        });
+
+        yesBtn.addEventListener('click', () => {
+            document.getElementById('phase2').classList.add('hidden');
+            document.getElementById('phase3').classList.remove('hidden');
+        });
+
+        function showFoodOptions() {
+            document.getElementById('phase3').classList.add('hidden');
+            document.getElementById('phase4').classList.remove('hidden');
+        }
+
+        function showFinalMessage(choice) {
+            document.getElementById('foodChoice').innerText = choice;
+            document.getElementById('phase4').classList.add('hidden');
+            document.getElementById('phase5').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
